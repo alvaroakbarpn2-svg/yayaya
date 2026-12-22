@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ress Splitter</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@500;700;800;900&display=swap');
+:root{color-scheme:light;--ink:#171717;--yellow:#ffdf32;--paper:#fff8d9;--pink:#ff5c8a;--blue:#4cc9f0;--muted:#5d563f}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:30px 16px 44px;color:var(--ink);font:700 15px/1.5 'Nunito',system-ui,sans-serif;background-color:#ffe95a;background-image:radial-gradient(#17171720 1.4px,transparent 1.4px);background-size:13px 13px;overflow-x:hidden}
+body:before,body:after{content:"";position:fixed;z-index:-1;pointer-events:none;border:4px solid var(--ink);border-radius:50%;background:var(--pink);animation:floaty 5s ease-in-out infinite}
+body:before{width:110px;height:110px;right:-35px;top:90px;box-shadow:9px 9px 0 var(--ink)}
+body:after{width:65px;height:65px;left:-20px;bottom:12%;background:var(--blue);animation-delay:-2s}
+main{max-width:780px;margin:0 auto;animation:popin .65s cubic-bezier(.2,.9,.2,1) both}
+.brand{display:flex;align-items:center;gap:14px;margin:0 0 24px;transform:rotate(-1.5deg)}
+.logo{width:58px;height:58px;border:4px solid var(--ink);border-radius:15px;background:var(--pink);display:grid;place-items:center;font:42px/1 'Bangers',cursive;color:white;text-shadow:3px 3px 0 var(--ink);box-shadow:5px 5px 0 var(--ink);animation:wiggle 3.5s ease-in-out infinite}
+.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:900}
+.brand h1{font:clamp(38px,8vw,58px)/.95 'Bangers',cursive;letter-spacing:1px;margin:0;text-shadow:3px 3px 0 white,-1px -1px 0 white}
+.panel{position:relative;background:var(--paper);border:4px solid var(--ink);border-radius:20px;padding:clamp(18px,4vw,30px);box-shadow:10px 10px 0 var(--ink);transform:rotate(.35deg)}
+.panel:before{content:"POW!";position:absolute;right:18px;top:-27px;background:var(--blue);border:3px solid var(--ink);padding:2px 13px;font:26px 'Bangers',cursive;transform:rotate(8deg);box-shadow:3px 3px 0 var(--ink);animation:bob 2.2s ease-in-out infinite}
+.intro{font-size:15px;color:var(--muted);margin:3px 0 22px;max-width:590px}
+.drop{display:block;border:3px dashed var(--ink);border-radius:15px;padding:27px 18px;text-align:center;background:#fff;border-bottom-width:6px;cursor:pointer;transition:transform .2s,background .2s,box-shadow .2s}
+.drop:hover,.drop.over{transform:translateY(-4px) rotate(-.5deg);background:#fff1a8;box-shadow:5px 5px 0 var(--pink)}
+.drop strong{display:block;margin:8px 0 3px;font-size:17px}
+.drop small{color:var(--muted);font-weight:800}
+input[type=file]{display:none}
+.fileline{margin-top:12px;color:#51451a;font-size:13px;overflow-wrap:anywhere}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+.field label{display:block;font-weight:900;font-size:13px;margin-bottom:7px}
+.field input{width:100%;border:3px solid var(--ink);border-radius:10px;background:white;color:var(--ink);padding:12px 13px;font:800 15px 'Nunito',sans-serif;outline:none;box-shadow:3px 3px 0 #17171725}
+.field input:focus{border-color:#ed4d79;box-shadow:4px 4px 0 var(--pink)}
+.hint{font-size:12px;color:var(--muted);margin-top:6px}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:23px}
+.btn{border:3px solid var(--ink);border-radius:11px;padding:12px 18px;font:900 14px 'Nunito',sans-serif;cursor:pointer;box-shadow:4px 4px 0 var(--ink);transition:transform .13s,box-shadow .13s}
+.btn:hover:not(:disabled){transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.btn:active:not(:disabled){transform:translate(4px,4px);box-shadow:0 0 0 var(--ink)}
+.primary{background:var(--pink);color:white;text-shadow:1px 1px 0 #9a2349}
+.secondary{background:var(--blue);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:2px 2px 0 var(--ink)}
+.status{margin-top:18px;padding:13px 15px;border:3px solid var(--ink);border-radius:11px;background:#e9f9a9;color:var(--ink);font-size:13px;display:none;box-shadow:3px 3px 0 var(--ink)}
+.status.show{display:block;animation:popin .3s ease both}
+.results{margin-top:21px;display:none}
+.results h2{font:27px 'Bangers',cursive;letter-spacing:.5px;margin:0 0 8px}
+.item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 2px;border-top:2px dashed #b8a95f;animation:slidein .35s ease both}
+.item span{font-size:13px;overflow-wrap:anywhere}
+.item small{display:block;color:var(--muted)}
+.download{background:var(--yellow);color:var(--ink);border:2px solid var(--ink);border-radius:8px;padding:8px 11px;font:900 12px 'Nunito',sans-serif;cursor:pointer;box-shadow:2px 2px 0 var(--ink);transition:.15s}
+.download:hover{transform:translateY(-2px) rotate(-2deg);background:var(--pink);color:white}
+.foot{color:#4f461d;text-align:center;font-size:12px;margin:20px 0 0;font-weight:900}
+@keyframes popin{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-18px) rotate(18deg)}}
+@keyframes wiggle{0%,90%,100%{transform:rotate(0)}93%{transform:rotate(-9deg)}96%{transform:rotate(9deg)}}
+@keyframes bob{0%,100%{transform:rotate(8deg) translateY(0)}50%{transform:rotate(3deg) translateY(-5px)}}
+@keyframes slidein{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:translateX(0)}}
+@media(max-width:560px){body{padding:22px 13px 35px}.fields{grid-template-columns:1fr}.panel:before{right:12px;top:-22px}.brand h1{font-size:42px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header class="brand"><div class="logo">R</div><div><div class="eyebrow">File utility</div><h1>Ress Splitter</h1></div></header>
+  <section class="panel">
+    <p class="intro">Pisahkan satu file berisi banyak RES menjadi beberapa file kecil. Semua proses dilakukan langsung di browser.</p>
+    <label class="drop" id="drop">
+      <input id="file" type="file" accept=".txt,.csv,.log,.json,.res,text/plain">
+      <div style="font-size:34px;filter:drop-shadow(2px 2px 0 #ff5c8a)">💥</div>
+      <strong>Pilih file atau tarik ke sini</strong>
+      <small>TXT, CSV, LOG, JSON, atau RES</small>
+      <div class="fileline" id="fileName">Belum ada file dipilih</div>
+    </label>
+    <div class="fields">
+      <div class="field"><label for="perFile">Jumlah RES per file</label><input id="perFile" type="number" min="1" step="1" value="100"><div class="hint">Contoh: 100 berarti tiap file berisi maksimal 100 baris.</div></div>
+      <div class="field"><label for="prefix">Nama file hasil</label><input id="prefix" type="text" maxlength="70" value="RES"><div class="hint">Hasilnya: RES_001.txt, RES_002.txt, dst.</div></div>
+    </div>
+    <div class="actions"><button class="btn primary" id="split" disabled>✂ Pisahkan file</button><button class="btn secondary" id="reset">Reset</button></div>
+    <div class="status" id="status" role="status"></div>
+    <section class="results" id="results"><h2>File hasil</h2><div id="list"></div></section>
+  </section>
+  <p class="foot">Privasi: file dibaca dan diproses secara lokal di perangkatmu.</p>
+</main>
+<script>
+const fileInput=document.getElementById('file'),drop=document.getElementById('drop'),fileName=document.getElementById('fileName');
+const splitBtn=document.getElementById('split'),statusBox=document.getElementById('status'),results=document.getElementById('results'),list=document.getElementById('list');
+let selectedFile=null,outputs=[];
+function setFile(f){selectedFile=f||null;fileName.textContent=f?`${f.name} · ${(f.size/1024).toFixed(1)} KB`:'Belum ada file dipilih';splitBtn.disabled=!f;clearResults()}
+function clearResults(){outputs=[];list.innerHTML='';results.style.display='none';statusBox.classList.remove('show')}
+fileInput.addEventListener('change',e=>setFile(e.target.files[0]));
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)setFile(f)});
+function safeName(s){return (s.trim()||'RES').replace(/[\\/:*?"<>|]/g,'_').replace(/\s+/g,'_').slice(0,70)}
+function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+splitBtn.addEventListener('click',async()=>{
+ if(!selectedFile)return;
+ const n=Number(document.getElementById('perFile').value),prefix=safeName(document.getElementById('prefix').value);
+ if(!Number.isSafeInteger(n)||n<1){alert('Jumlah RES per file harus berupa angka minimal 1.');return}
+ splitBtn.disabled=true;statusBox.textContent='Membaca dan memproses file…';statusBox.classList.add('show');
+ try{
+   const text=await selectedFile.text();
+   // Satu RES dianggap satu baris. Baris kosong diabaikan.
+   const lines=text.replace(/^\uFEFF/,'').split(/\r\n|\n|\r/).filter(line=>line.trim().length>0);
+   if(!lines.length){statusBox.textContent='File tidak berisi baris RES yang bisa dipisahkan.';return}
+   outputs=[];
+   for(let i=0;i<lines.length;i+=n){
+     const part=lines.slice(i,i+n),num=String(outputs.length+1).padStart(3,'0');
+     outputs.push({name:`${prefix}_${num}.txt`,count:part.length,blob:new Blob([part.join('\n')+'\n'],{type:'text/plain;charset=utf-8'})});
+   }
+   list.innerHTML='';
+   outputs.forEach(o=>{
+     const row=document.createElement('div');row.className='item';
+     const info=document.createElement('span');info.textContent=o.name;const sub=document.createElement('small');sub.textContent=`${o.count} RES`;info.appendChild(sub);
+     const btn=document.createElement('button');btn.className='download';btn.textContent='Download';btn.addEventListener('click',()=>download(o.blob,o.name));
+     row.append(info,btn);list.appendChild(row);
+   });
+   results.style.display='block';
+   statusBox.textContent=`Selesai! ${lines.length} RES berhasil dibagi menjadi ${outputs.length} file.`;
+ }catch(err){statusBox.textContent='Gagal membaca file. Coba file teks lain.'}
+ finally{splitBtn.disabled=!selectedFile}
+});
+document.getElementById('reset').addEventListener('click',()=>{fileInput.value='';setFile(null);document.getElementById('perFile').value=100;document.getElementById('prefix').value='RES'});
+</script>
+</body></html>
